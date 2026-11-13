@@ -1,0 +1,19 @@
+# DataFlex - archivos generados al compilar
+*.exe
+*.dbg
+*.err
+
+# Archivos temporales
+*.tmp
+*.bak
+*.log
+*.~*
+Thumbs.db
+Desktop.ini
+
+#Credenciales y configuracion local de conexiones
+**/DFConnId.ini
+**/dfconnid.ini
+
+#Configuracion local del workspace
+IdeSrc/*.loc
