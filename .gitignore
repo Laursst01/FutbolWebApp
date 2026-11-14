@@ -17,3 +17,9 @@ Desktop.ini
 
 #Configuracion local del workspace
 IdeSrc/*.loc
+
+# Archivos generados por DataFlex
+*.cch
+*.dep
+*.prn
+*.exe.manifest
