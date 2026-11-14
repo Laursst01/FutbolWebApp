@@ -7,7 +7,7 @@ Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
-//Use SelectEquipo.wo
+Use SelectEquipo.wo
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
@@ -81,7 +81,7 @@ Object oZoomEntrenador is a cWebView
             Set psLabel to "Equipo"
             Set pbPromptButton to True
 
-            //WebRegisterPath ntNavigateForward oSelectEquipo
+            WebRegisterPath ntNavigateForward oSelectEquipo
 
             Procedure OnPrompt
                 Send NavigatePath

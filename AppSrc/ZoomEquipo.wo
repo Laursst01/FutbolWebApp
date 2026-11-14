@@ -7,7 +7,7 @@ Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
-//Use SelectLiga.wo
+Use SelectLiga.wo
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
@@ -60,7 +60,7 @@ Object oZoomEquipo is a cWebView
             Set psLabel to "Liga"
             Set pbPromptButton to True
 
-            //WebRegisterPath ntNavigateForward oSelectLiga
+            WebRegisterPath ntNavigateForward oSelectLiga
 
             Procedure OnPrompt
                 Send NavigatePath
