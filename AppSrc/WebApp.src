@@ -1,5 +1,6 @@
 ﻿Use AllWebAppClasses.pkg
 Use cConnection.pkg
+Use cWebMenuItem.pkg
 
 Object oApplication is a cApplication
     Object oConnection is a cConnection
@@ -51,6 +52,61 @@ Object oWebApp is a cWebApp
 
                 Object oViewMenu is a cWebMenuItem
                     Set psCaption to C_$View
+
+                    Object oListadodeentrenadoresItem1 is a cWebMenuItem
+                        Set psCaption to "Listado de entrenadores"
+
+                        WebRegisterPath ntNavigateBegin oSelectEntrenador
+
+                        Procedure OnClick
+                            Forward Send OnClick
+                                Send NavigatePath
+                        End_Procedure
+                    End_Object
+
+                    Object oListadodeequiposItem1 is a cWebMenuItem
+                        Set psCaption to "Listado de equipos"
+
+                        WebRegisterPath ntNavigateBegin oSelectEquipo
+
+                        Procedure OnClick
+                            Forward Send OnClick
+                                Send NavigatePath
+                        End_Procedure
+                    End_Object
+
+                    Object oListadodeligasItem1 is a cWebMenuItem
+                        Set psCaption to "Listado de ligas"
+
+                        WebRegisterPath ntNavigateBegin oSelectLiga
+
+                        Procedure OnClick
+                            Forward Send OnClick
+                                Send NavigatePath
+                        End_Procedure
+                    End_Object
+
+                    Object oListadodeposicionesItem1 is a cWebMenuItem
+                        Set psCaption to "Listado de posiciones"
+
+                        WebRegisterPath ntNavigateBegin oSelectPosicion
+
+                        Procedure OnClick
+                            Forward Send OnClick
+                                Send NavigatePath
+                        End_Procedure
+                    End_Object
+
+                    Object oListadodejugadoresItem1 is a cWebMenuItem
+                        Set psCaption to "Listado de jugadores"
+
+                        WebRegisterPath ntNavigateBegin oSelectJugador
+
+                        Procedure OnClick
+                            Forward Send OnClick
+                                Send NavigatePath
+                        End_Procedure
+                    End_Object
                 End_Object
 
                 Object oSignOut_itm is a cWebMenuItem
@@ -132,6 +188,16 @@ Object oWebApp is a cWebApp
     Use WebResourceManager.wo
     
     Use Dashboard.wo
+    Use SelectEntrenador.wo
+    Use ZoomEntrenador.wo
+    Use SelectEquipo.wo
+    Use ZoomEquipo.wo
+    Use SelectLiga.wo
+    Use ZoomLiga.wo
+    Use SelectPosicion.wo
+    Use ZoomPosicion.wo
+    Use SelectJugador.wo
+    Use ZoomJugador.wo
     Set phoDefaultView to oDashboard
 
 End_Object
