@@ -23,3 +23,7 @@ IdeSrc/*.loc
 *.dep
 *.prn
 *.exe.manifest
+
+# Archivos locales de DataFlex Studio
+/IdeSrc/
+/AppSrc/LoginEncryptionKey.inc
