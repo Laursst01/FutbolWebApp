@@ -1,18 +1,9 @@
 ﻿
 Use cWebView.pkg
 Use cWebPanel.pkg
-Use cWebForm.pkg
-Use cWebButton.pkg
-Use cWebGroup.pkg
-Use cWebSpacer.pkg
 Use cWebHtmlBox.pkg
-Use cWebMenuGroup.pkg
-Use cWebMenuItem.pkg
-Use cWebLabel.pkg
-Use cWebList.pkg
-Use cWebColumn.pkg
 
-// Vistas a las que navegan las tarjetas
+// Vistas de navegacion
 Use SelectEntrenador.wo
 Use SelectEquipo.wo
 Use SelectJugador.wo
@@ -21,129 +12,122 @@ Use SelectPosicion.wo
 
 Object oDashboard is a cWebView
 
-    // No se establece un Server ni un Main_DD en el Dashboard.
-    // Asi evitamos interferir con la navegacion y las
-    // restricciones de las vistas de datos.
-
-    Set piMaxWidth to 1024
-    Set psCaption to "Dashboard"
+    Set piMaxWidth to 1100
+    Set psCaption to "FutbolWebApp"
     Set peViewType to vtUndefined
     Set pbShowCaption to False
-    Set psCSSClass to "Dashboard"
+    Set psCSSClass to "FootballDashboard"
 
     Object oWebMainPanel is a cWebPanel
-        Set piColumnCount to 24
+        Set piColumnCount to 12
 
-        // Configuracion responsive
-        WebSetResponsive piColumnCount rmMobile to 1
-        WebSetResponsive piColumnCount rmTabletPortrait to 16
+        // Dos columnas en escritorio, tablet y movil
+        WebSetResponsive piColumnCount rmMobile to 12
+        WebSetResponsive piColumnCount rmTabletPortrait to 12
+        WebSetResponsive piColumnCount rmTabletLandscape to 12
 
-        Object oTiles_grp is a cWebGroup
-            Set piColumnSpan to 8
-            Set pbShowBorder to False
-            Set pbShowCaption to False
-            Set piColumnCount to 12
-            Set psCSSClass to "TilesGroup"
+        // PANEL DE PRESENTACION
+        Object oHeroBox is a cWebHtmlBox
+            Set piColumnSpan to 12
+            Set psCSSClass to "DashboardHero"
+            Set psHtml to '<div class="WebCon_Sizer"><div class="DashboardHeroEyebrow">PANEL DE ADMINISTRACION</div><div class="DashboardHeroTitle">Panel de gestion</div><div class="DashboardHeroSub">Consulta y administra tu informacion de futbol.</div></div>'
+        End_Object
 
-            // TARJETA DE BIENVENIDA
-            Object oWelcomeTile is a cWebHtmlBox
-                Set piColumnSpan to 6
-                Set psCSSClass to "Tile Light"
-                Set psHtml to '<div Class="WebCon_Sizer"><div class="Tile_Title">Bienvenido</div><div Class="Tile_Subtitle">--</div></div>'
+        // FILA 1 - BIENVENIDA
+        Object oWelcomeTile is a cWebHtmlBox
+            Set piColumnSpan to 6
+            Set piColumnIndex to 0
+            Set psCSSClass to "FootballCard FootballWelcome"
+            Set psHtml to '<div class="WebCon_Sizer FootballCardInner"><span class="FootballCardIcon IconWelcome"></span><div class="FootballCardTitle">Bienvenido</div><div class="FootballCardSub">--</div></div>'
 
-                Procedure OnLoad
-                    Send UpdateHTML ('<div class="WebCon_Sizer">' + ;
-                                     '<div class="Tile_Title">Bienvenido</div>' + ;
-                                     '<div class="Tile_Subtitle">' - htmlEncode(psUserName(ghoWebSessionManager)) - '</div>' + ;
-                                     '</div>')
-                End_Procedure
+            Procedure OnLoad
+                Send UpdateHTML ('<div class="WebCon_Sizer FootballCardInner">' + ;
+                                 '<span class="FootballCardIcon IconWelcome"></span>' + ;
+                                 '<div class="FootballCardTitle">Bienvenido</div>' + ;
+                                 '<div class="FootballCardSub">' - htmlEncode(psUserName(ghoWebSessionManager)) - '</div>' + ;
+                                 '</div>')
+            End_Procedure
+        End_Object
 
-            End_Object
+        // FILA 1 - ENTRENADORES
+        Object oTileEntrenadores is a cWebHtmlBox
+            Set pbServerOnClick to True
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
+            Set psCSSClass to "FootballCard"
+            Set psHtml to '<div class="WebCon_Sizer FootballCardInner" data-ServerOnClick="openview"><span class="FootballCardIcon IconCoaches"></span><div class="FootballCardTitle">Entrenadores</div><div class="FootballCardSub">Consultar</div></div>'
 
-            // TARJETA DE ENTRENADORES
-            Object oTile2 is a cWebHtmlBox
-                Set pbServerOnClick to True
-                Set piColumnSpan to 6
-                Set piColumnIndex to 6
-                Set psCSSClass to "Tile LightAlternate"
-                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div class="Tile_Title">Entrenadores</div><div class="Tile_Subtitle">Consultar entrenadores</div></div>'
+            WebRegisterPath ntNavigateForwardCustom oSelectEntrenador
 
-                WebRegisterPath ntNavigateForwardCustom oSelectEntrenador
+            Procedure OnClick String sId String sParam
+                Send NavigatePath
+            End_Procedure
+        End_Object
 
-                Procedure OnClick String sId String sParam
-                    Send NavigatePath
-                End_Procedure
+        // FILA 2 - EQUIPOS
+        Object oTileEquipos is a cWebHtmlBox
+            Set pbServerOnClick to True
+            Set piColumnSpan to 6
+            Set piColumnIndex to 0
+            Set psCSSClass to "FootballCard"
+            Set psHtml to '<div class="WebCon_Sizer FootballCardInner" data-ServerOnClick="openview"><span class="FootballCardIcon IconTeams"></span><div class="FootballCardTitle">Equipos</div><div class="FootballCardSub">Consultar</div></div>'
 
-            End_Object
+            WebRegisterPath ntNavigateForwardCustom oSelectEquipo
 
-            // TARJETA DE EQUIPOS
-            Object oTile3 is a cWebHtmlBox
-                Set pbServerOnClick to True
-                Set piColumnSpan to 6
-                Set psCSSClass to "Tile Dark"
-                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div class="Tile_Title">Equipos</div><div class="Tile_Subtitle">Consultar equipos</div></div>'
+            Procedure OnClick String sId String sParam
+                Send NavigatePath
+            End_Procedure
+        End_Object
 
-                WebRegisterPath ntNavigateForwardCustom oSelectEquipo
+        // FILA 2 - JUGADORES
+        Object oTileJugadores is a cWebHtmlBox
+            Set pbServerOnClick to True
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
+            Set psCSSClass to "FootballCard"
+            Set psHtml to '<div class="WebCon_Sizer FootballCardInner" data-ServerOnClick="openview"><span class="FootballCardIcon IconPlayers"></span><div class="FootballCardTitle">Jugadores</div><div class="FootballCardSub">Consultar</div></div>'
 
-                Procedure OnClick String sId String sParam
-                    Send NavigatePath
-                End_Procedure
+            WebRegisterPath ntNavigateForwardCustom oSelectJugador
 
-            End_Object
+            Procedure OnClick String sId String sParam
+                Send NavigatePath
+            End_Procedure
+        End_Object
 
-            // TARJETA DE JUGADORES
-            Object oTile4 is a cWebHtmlBox
-                Set pbServerOnClick to True
-                Set piColumnSpan to 6
-                Set piColumnIndex to 6
-                Set psCSSClass to "Tile DarkAlternate"
-                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div class="Tile_Title">Jugadores</div><div class="Tile_Subtitle">Consultar jugadores</div></div>'
+        // FILA 3 - LIGAS
+        Object oTileLigas is a cWebHtmlBox
+            Set pbServerOnClick to True
+            Set piColumnSpan to 6
+            Set piColumnIndex to 0
+            Set psCSSClass to "FootballCard"
+            Set psHtml to '<div class="WebCon_Sizer FootballCardInner" data-ServerOnClick="openview"><span class="FootballCardIcon IconLeagues"></span><div class="FootballCardTitle">Ligas</div><div class="FootballCardSub">Consultar</div></div>'
 
-                WebRegisterPath ntNavigateForwardCustom oSelectJugador
+            WebRegisterPath ntNavigateForwardCustom oSelectLiga
 
-                Procedure OnClick String sId String sParam
-                    Send NavigatePath
-                End_Procedure
+            Procedure OnClick String sId String sParam
+                Send NavigatePath
+            End_Procedure
+        End_Object
 
-            End_Object
+        // FILA 3 - POSICIONES
+        Object oTilePosiciones is a cWebHtmlBox
+            Set pbServerOnClick to True
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
+            Set psCSSClass to "FootballCard"
+            Set psHtml to '<div class="WebCon_Sizer FootballCardInner" data-ServerOnClick="openview"><span class="FootballCardIcon IconPositions"></span><div class="FootballCardTitle">Posiciones</div><div class="FootballCardSub">Consultar</div></div>'
 
-            // TARJETA DE LIGAS
-            Object oTile5 is a cWebHtmlBox
-                Set pbServerOnClick to True
-                Set piColumnSpan to 6
-                Set psCSSClass to "Tile Light"
-                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div class="Tile_Title">Ligas</div><div class="Tile_Subtitle">Consultar ligas</div></div>'
+            WebRegisterPath ntNavigateForwardCustom oSelectPosicion
 
-                WebRegisterPath ntNavigateForwardCustom oSelectLiga
-
-                Procedure OnClick String sId String sParam
-                    Send NavigatePath
-                End_Procedure
-
-            End_Object
-
-            // TARJETA DE POSICIONES
-            Object oTile6 is a cWebHtmlBox
-                Set pbServerOnClick to True
-                Set piColumnSpan to 6
-                Set piColumnIndex to 6
-                Set psCSSClass to "Tile LightAlternate"
-                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div class="Tile_Title">Posiciones</div><div class="Tile_Subtitle">Consultar posiciones</div></div>'
-
-                WebRegisterPath ntNavigateForwardCustom oSelectPosicion
-
-                Procedure OnClick String sId String sParam
-                    Send NavigatePath
-                End_Procedure
-
-            End_Object
-
+            Procedure OnClick String sId String sParam
+                Send NavigatePath
+            End_Procedure
         End_Object
 
     End_Object
 
     Procedure OnBeforeShow
-        // El Dashboard se muestra sin alterar los datos.
+        // El Dashboard no modifica registros.
     End_Procedure
 
 End_Object
