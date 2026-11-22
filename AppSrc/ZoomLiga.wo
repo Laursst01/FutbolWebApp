@@ -82,6 +82,7 @@ Object oZoomLiga is a cWebView
         Object oVerEquiposBtn is a cWebButton
             Set psCaption to "Abrir listado de equipos"
             Set piColumnSpan to 12
+            Set psCSSClass to "FutbolBoton"
 
             WebRegisterPath ntNavigateForward oSelectEquipo
 
