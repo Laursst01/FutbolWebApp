@@ -4,6 +4,10 @@ Use DataDict.pkg
 Open entrenador
 Open equipo
 
+Object oNacionalidadVT is a CodeValidationTable
+    Set Type_Value to "NACIONAL"
+End_Object
+
 Class centrenadorDataDictionary is a DataDictionary
 
     Procedure Construct_Object
@@ -24,6 +28,8 @@ Class centrenadorDataDictionary is a DataDictionary
         // Permitir nombres al crear, pero no modificarlos despues
         Set Field_Option Field entrenador.Nombre DD_COMMIT to True
         Set Field_Option Field entrenador.Apellido DD_COMMIT to True
+
+        Set Field_Value_Table Field entrenador.Nacionalidad to oNacionalidadVT
 
         // Opciones de campos relacionados
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
