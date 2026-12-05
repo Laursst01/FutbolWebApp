@@ -5,6 +5,10 @@ Open jugador
 Open jugadorposicion
 Open equipo
 
+Object oNacionalidadVT is a CodeValidationTable
+    Set Type_Value to "NACIONAL"
+End_Object
+
 Class cjugadorDataDictionary is a DataDictionary
 
     Procedure Construct_Object
@@ -26,6 +30,9 @@ Class cjugadorDataDictionary is a DataDictionary
         // Permitir introducirlos al crear, pero no modificarlos despues
         Set Field_Option Field jugador.Nombre DD_COMMIT to True
         Set Field_Option Field jugador.Apellido DD_COMMIT to True
+
+        Set Field_Value_Table Field jugador.Nacionalidad to oNacionalidadVT
+        Set Field_Error Field jugador.Nacionalidad to 0 "Selecciona una nacionalidad valida"
 
         // Opciones de campos relacionados
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
