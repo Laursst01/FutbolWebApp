@@ -1,21 +1,56 @@
-﻿Use DataDict.pkg
+﻿
+Use DataDict.pkg
 
 Open entrenador
 Open equipo
 
+Object oNacionalidadVT is a CodeValidationTable
+    Set Type_Value to "NACIONAL"
+End_Object
+
 Class centrenadorDataDictionary is a DataDictionary
-    
+
     Procedure Construct_Object
         Forward Send Construct_Object
+
         Set Main_File to entrenador.File_Number
 
         Set Add_Server_File to equipo.File_Number
+        
+        // Permitir que un entrenador no tenga equipo
+        Set ParentNullAllowed equipo.File_Number to True
 
+        // Proteger la clave primaria
+        Set Protect_Key_State to True
+        Set Key_Field_State Field entrenador.ID to True
+
+        // Campos obligatorios
+        Set Field_Option Field entrenador.Nombre DD_REQUIRED to True
+        Set Field_Option Field entrenador.Apellido DD_REQUIRED to True
+
+        // Permitir nombres al crear, pero no modificarlos despues
+        Set Field_Option Field entrenador.Nombre DD_COMMIT to True
+        Set Field_Option Field entrenador.Apellido DD_COMMIT to True
+
+        Set Field_Value_Table Field entrenador.Nacionalidad to oNacionalidadVT
+
+        // Opciones de campos relacionados
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+    End_Procedure
+      
+    // Guardar NULL real cuando el entrenador no tenga equipo
+    Procedure Attach_Main_File
+        Forward Send Attach_Main_File
+
+        If (Operation_Mode = Mode_Saving) Begin
+            If (entrenador.EquipoID = 0) Begin
+                Set_Attribute DF_FIELD_IS_NULL of entrenador.File_Number 5 to True
+            End
+        End
     End_Procedure
 
 End_Class
