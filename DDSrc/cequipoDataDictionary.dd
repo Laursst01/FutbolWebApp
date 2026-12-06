@@ -37,4 +37,26 @@ Class cequipoDataDictionary is a DataDictionary
 
     End_Procedure
 
+
+    // Restar el equipo de su liga anterior
+    Procedure Backout
+        Forward Send Backout
+
+        Move (liga.Equipos - 1) to liga.Equipos
+    End_Procedure
+
+
+    // Sumar el equipo a su nueva liga
+    Procedure Update
+        Forward Send Update
+
+        // Impedir superar el limite de equipos
+        If (liga.Equipos >= liga.EquiposMax) Begin
+            Error DfErr_Operator "Esta liga ha alcanzado el maximo de equipos permitidos."
+        End
+
+        Move (liga.Equipos + 1) to liga.Equipos
+
+    End_Procedure
+
 End_Class
