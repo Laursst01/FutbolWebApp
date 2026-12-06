@@ -21,6 +21,9 @@ Class cligaDataDictionary is a DataDictionary
         Set Field_Option Field liga.Nombre DD_REQUIRED to True
         Set Field_Option Field liga.Pais DD_REQUIRED to True
 
+        // No permitir editar manualmente el contador
+        Set Field_Option Field liga.Equipos DD_NOENTER to True
+
         // Nombre editable al crear, no despues
         Set Field_Option Field liga.Nombre DD_COMMIT to True
 
@@ -29,6 +32,15 @@ Class cligaDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
+
+    End_Procedure
+
+    // Valores iniciales al crear una liga
+    Procedure Field_Defaults
+        Forward Send Field_Defaults
+
+        Set Field_Changed_Value Field liga.Equipos to 0
+        Set Field_Changed_Value Field liga.EquiposMax to 20
 
     End_Procedure
 
