@@ -197,6 +197,7 @@ Object oWebApp is a cWebApp
     Use SelectPosicion.wo
     Use ZoomPosicion.wo
     Use SelectJugador.wo
+    Use SelectJugadorPosicion.wo
     Use ZoomJugador.wo
     Set phoDefaultView to oDashboard
 

@@ -1,0 +1,110 @@
+
+Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
+
+Use cligaDataDictionary.dd
+Use cequipoDataDictionary.dd
+Use cjugadorDataDictionary.dd
+Use cposicionDataDictionary.dd
+Use cjugadorposicionDataDictionary.dd
+
+Object oSelectJugadorPosicion is a cWebView
+
+    Set psCaption to "Gestionar posiciones del jugador"
+    Set peWebViewStyle to wvsDrilldown
+    Set peViewType to vtSelect
+    Set piColumnCount to 12
+    Set pbShowCaption to False
+    Set piMaxWidth to 1024
+
+    // Estructura principal de Data Dictionaries
+
+    Object oliga_DD is a cligaDataDictionary
+    End_Object
+
+    Object oequipo_DD is a cequipoDataDictionary
+        Set DDO_Server to oliga_DD
+    End_Object
+
+    Object ojugador_DD is a cjugadorDataDictionary
+        Set DDO_Server to oequipo_DD
+    End_Object
+
+    Object oposicion_DD is a cposicionDataDictionary
+    End_Object
+
+    Object ojugadorposicion_DD is a cjugadorposicionDataDictionary
+        Set DDO_Server to ojugador_DD
+        Set DDO_Server to oposicion_DD
+        Set Constrain_File to jugador.File_Number
+    End_Object
+
+    // Estructura independiente para todas las posiciones
+
+    Object oposicionesTotales_DD is a cposicionDataDictionary
+    End_Object
+
+    Send AddDDOStructure oposicionesTotales_DD
+
+    Set Main_DD to ojugadorposicion_DD
+    Set Server to ojugadorposicion_DD
+
+    Object oWebMainPanel is a cWebPanel
+
+        Set piColumnCount to 12
+
+        // Todas las posiciones disponibles
+
+        Object oListaTodasPosiciones is a cWebList
+
+            Set Server to oposicionesTotales_DD
+            Set piColumnSpan to 6
+            Set piColumnIndex to 0
+            Set piHeight to 350
+            Set pbFillHeight to False
+            Set pbShowHeader to True
+            Set piSortColumn to 0
+
+            Object oNombrePosicion is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Todas las posiciones"
+                Set piWidth to 250
+            End_Object
+
+        End_Object
+
+        // Posiciones asignadas al jugador actual
+
+        Object oListaPosicionesJugador is a cWebList
+
+            Set Server to ojugadorposicion_DD
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
+            Set piHeight to 350
+            Set pbFillHeight to False
+            Set pbShowHeader to True
+            Set piSortColumn to 0
+
+            Object oNombrePosicionAsignada is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Posiciones del jugador"
+                Set piWidth to 250
+            End_Object
+
+        End_Object
+
+    End_Object
+
+    Procedure OnNavigateForward ;
+        tWebNavigateData NavigateData ;
+        Integer hoInvokingView ;
+        Integer hoInvokingObject
+
+        Send FindFromTop of oListaTodasPosiciones
+        Send FindFromTop of oListaPosicionesJugador
+
+    End_Procedure
+
+End_Object
