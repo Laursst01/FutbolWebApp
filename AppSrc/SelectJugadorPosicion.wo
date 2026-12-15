@@ -3,6 +3,7 @@ Use cWebView.pkg
 Use cWebPanel.pkg
 Use cWebList.pkg
 Use cWebColumn.pkg
+Use cWebButton.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
@@ -19,7 +20,7 @@ Object oSelectJugadorPosicion is a cWebView
     Set pbShowCaption to False
     Set piMaxWidth to 1024
 
-    // Estructura principal de Data Dictionaries
+    // Estructura principal
 
     Object oliga_DD is a cligaDataDictionary
     End_Object
@@ -75,7 +76,7 @@ Object oSelectJugadorPosicion is a cWebView
 
         End_Object
 
-        // Posiciones asignadas al jugador actual
+        // Posiciones asignadas al jugador
 
         Object oListaPosicionesJugador is a cWebList
 
@@ -94,6 +95,64 @@ Object oSelectJugadorPosicion is a cWebView
             End_Object
 
         End_Object
+
+        // Eliminar la posicion seleccionada del jugador
+
+        Object oQuitarPosicionBtn is a cWebButton
+
+            Set psCaption to "Quitar posicion"
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
+            Set psCSSClass to "FutbolBoton"
+
+            Procedure OnClick
+        String sRowId
+        RowId riPosicion
+        Boolean bExiste
+        Integer iJugadorActual iJugadorRelacion
+
+        // Identificar al jugador de la vista
+        Get Field_Current_Value of ojugador_DD Field jugador.ID to iJugadorActual
+
+        // Obtener la fila seleccionada en la lista derecha
+        WebGet psCurrentRowId of oListaPosicionesJugador to sRowId
+
+        If (sRowId = "") Begin
+    Send ShowInfoBox "Selecciona primero una posicion."
+    Procedure_Return
+        End
+
+            // Buscar expresamente la relacion seleccionada
+        Move (DeserializeRowId(sRowId)) to riPosicion
+
+        Send FindByRowId of ojugadorposicion_DD ;
+    jugadorposicion.File_Number riPosicion
+
+        Get HasRecord of ojugadorposicion_DD to bExiste
+
+        If (not(bExiste)) Begin
+    Send ShowInfoBox "No se ha encontrado la asignacion."
+    Procedure_Return
+        End
+
+        // Comprobar que pertenece al jugador correcto
+        Get Field_Current_Value of ojugadorposicion_DD ;
+    Field jugadorposicion.JugadorID to iJugadorRelacion
+
+        If (iJugadorRelacion <> iJugadorActual) Begin
+    Send ShowInfoBox "La asignacion no pertenece a este jugador."
+    Procedure_Return
+        End
+
+        // Borrar exclusivamente la relacion
+        Send Request_Delete of ojugadorposicion_DD
+
+        // Actualizar la lista
+        Send RefreshListFromDD of oListaPosicionesJugador
+
+    End_Procedure
+
+    End_Object
 
     End_Object
 
