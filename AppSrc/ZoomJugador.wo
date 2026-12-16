@@ -1,9 +1,12 @@
-﻿Use cWebView.pkg
+﻿
+Use cWebView.pkg
 Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
 Use cWebButton.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
 
 Use SelectEquipo.wo
 Use SelectPosicion.wo
@@ -12,6 +15,8 @@ Use SelectJugadorPosicion.wo
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
 Use cjugadorDataDictionary.dd
+Use cposicionDataDictionary.dd
+Use cjugadorposicionDataDictionary.dd
 
 Object oZoomJugador is a cWebView
     Set piColumnCount to 12
@@ -31,6 +36,17 @@ Object oZoomJugador is a cWebView
 
     Object ojugador_DD is a cjugadorDataDictionary
         Set DDO_Server to oequipo_DD
+    End_Object
+
+    // Padres y tabla intermedia para las posiciones
+
+    Object oposicion_DD is a cposicionDataDictionary
+    End_Object
+
+    Object ojugadorposicion_DD is a cjugadorposicionDataDictionary
+        Set DDO_Server to ojugador_DD
+        Set DDO_Server to oposicion_DD
+        Set Constrain_File to jugador.File_Number
     End_Object
 
     Set Main_DD to ojugador_DD
@@ -88,6 +104,7 @@ Object oZoomJugador is a cWebView
         End_Object
 
         // Navegacion Undefined existente
+
         Object oConsultarPosicionesBtn is a cWebButton
             Set psCaption to "Consultar posiciones"
             Set piColumnSpan to 12
@@ -99,7 +116,8 @@ Object oZoomJugador is a cWebView
             End_Procedure
         End_Object
 
-        // Nueva navegacion desde el jugador a sus posiciones
+        // Gestion de posiciones del jugador
+
         Object oEditarPosicionesBtn is a cWebButton
             Set psCaption to "Editar posiciones"
             Set piColumnSpan to 12
@@ -110,6 +128,25 @@ Object oZoomJugador is a cWebView
             Procedure OnClick
                 Send NavigatePath
             End_Procedure
+        End_Object
+
+        // Lista de posiciones asignadas al jugador
+
+        Object oListaPosicionesAsignadas is a cWebList
+            Set Server to ojugadorposicion_DD
+            Set piColumnSpan to 12
+            Set piColumnIndex to 0
+            Set piHeight to 200
+            Set pbFillHeight to False
+            Set pbShowHeader to True
+            Set piSortColumn to 0
+            Set pbServerOnRowClick to False
+
+            Object oNombrePosicionAsignada is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Posiciones asignadas"
+                Set piWidth to 300
+            End_Object
         End_Object
 
     End_Object
@@ -208,7 +245,10 @@ Object oZoomJugador is a cWebView
         Case End
 
         Send SetActionButtons
+
+        // Cargar las posiciones del jugador
+        Send FindFromTop of oListaPosicionesAsignadas
+
     End_Procedure
 
 End_Object
-
