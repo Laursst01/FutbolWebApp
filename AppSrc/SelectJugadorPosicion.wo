@@ -96,6 +96,96 @@ Object oSelectJugadorPosicion is a cWebView
 
         End_Object
 
+        // Anadir la posicion seleccionada
+
+        Object oAnadirPosicionBtn is a cWebButton
+
+            Set psCaption to "Anadir posicion"
+            Set piColumnSpan to 6
+            Set piColumnIndex to 0
+            Set psCSSClass to "FutbolBoton"
+
+            Procedure OnClick
+                String sRowId
+                RowId riPosicion
+                Integer iJugador iPosicion
+                Boolean bExiste bPosicionEncontrada
+
+                // Identificar al jugador actual
+                Get Field_Current_Value of ojugador_DD ;
+                    Field jugador.ID to iJugador
+
+                If (iJugador <= 0) Begin
+                    Send ShowInfoBox "No hay un jugador seleccionado."
+                    Procedure_Return
+                End
+
+                // Obtener exactamente la posicion seleccionada
+                WebGet psCurrentRowId of oListaTodasPosiciones to sRowId
+
+                If (sRowId = "") Begin
+                    Send ShowInfoBox "Selecciona primero una posicion."
+                    Procedure_Return
+                End
+
+                Move (DeserializeRowId(sRowId)) to riPosicion
+
+                Send FindByRowId of oposicionesTotales_DD ;
+                    posicion.File_Number riPosicion
+
+                Get HasRecord of oposicionesTotales_DD ;
+                    to bPosicionEncontrada
+
+                If (not(bPosicionEncontrada)) Begin
+                    Send ShowInfoBox "No se ha encontrado la posicion."
+                    Procedure_Return
+                End
+
+                Get Field_Current_Value of oposicionesTotales_DD ;
+                    Field posicion.ID to iPosicion
+
+                // Buscar si el jugador ya tiene la posicion
+                Send Clear of ojugadorposicion_DD
+
+                Move iJugador to jugadorposicion.JugadorID
+                Move iPosicion to jugadorposicion.PosicionID
+
+                Send Request_Find of ojugadorposicion_DD ;
+                    EQ jugadorposicion.File_Number 2
+
+                Move (Found) to bExiste
+
+                If (bExiste) Begin
+                    Send ShowInfoBox "Esta posicion ya esta asignada."
+                    Procedure_Return
+                End
+
+                // Cargar la posicion en el padre principal
+                Send Clear of oposicion_DD
+
+                Move iPosicion to posicion.ID
+
+                Send Request_Find of oposicion_DD ;
+                    EQ posicion.File_Number 1
+
+                Move (Found) to bPosicionEncontrada
+
+                If (not(bPosicionEncontrada)) Begin
+                    Send ShowInfoBox "No se ha podido cargar la posicion."
+                    Procedure_Return
+                End
+
+                // Crear una nueva relacion jugador-posicion
+
+                Send Request_Save of ojugadorposicion_DD
+
+                // Refrescar las posiciones del jugador
+                Send RefreshListFromDD of oListaPosicionesJugador
+
+            End_Procedure
+
+        End_Object
+
         // Eliminar la posicion seleccionada del jugador
 
         Object oQuitarPosicionBtn is a cWebButton
@@ -106,53 +196,48 @@ Object oSelectJugadorPosicion is a cWebView
             Set psCSSClass to "FutbolBoton"
 
             Procedure OnClick
-        String sRowId
-        RowId riPosicion
-        Boolean bExiste
-        Integer iJugadorActual iJugadorRelacion
+                String sRowId
+                RowId riPosicion
+                Boolean bExiste
+                Integer iJugadorActual iJugadorRelacion
 
-        // Identificar al jugador de la vista
-        Get Field_Current_Value of ojugador_DD Field jugador.ID to iJugadorActual
+                Get Field_Current_Value of ojugador_DD ;
+                    Field jugador.ID to iJugadorActual
 
-        // Obtener la fila seleccionada en la lista derecha
-        WebGet psCurrentRowId of oListaPosicionesJugador to sRowId
+                WebGet psCurrentRowId of oListaPosicionesJugador to sRowId
 
-        If (sRowId = "") Begin
-    Send ShowInfoBox "Selecciona primero una posicion."
-    Procedure_Return
-        End
+                If (sRowId = "") Begin
+                    Send ShowInfoBox "Selecciona primero una posicion."
+                    Procedure_Return
+                End
 
-            // Buscar expresamente la relacion seleccionada
-        Move (DeserializeRowId(sRowId)) to riPosicion
+                Move (DeserializeRowId(sRowId)) to riPosicion
 
-        Send FindByRowId of ojugadorposicion_DD ;
-    jugadorposicion.File_Number riPosicion
+                Send FindByRowId of ojugadorposicion_DD ;
+                    jugadorposicion.File_Number riPosicion
 
-        Get HasRecord of ojugadorposicion_DD to bExiste
+                Get HasRecord of ojugadorposicion_DD to bExiste
 
-        If (not(bExiste)) Begin
-    Send ShowInfoBox "No se ha encontrado la asignacion."
-    Procedure_Return
-        End
+                If (not(bExiste)) Begin
+                    Send ShowInfoBox "No se ha encontrado la asignacion."
+                    Procedure_Return
+                End
 
-        // Comprobar que pertenece al jugador correcto
-        Get Field_Current_Value of ojugadorposicion_DD ;
-    Field jugadorposicion.JugadorID to iJugadorRelacion
+                Get Field_Current_Value of ojugadorposicion_DD ;
+                    Field jugadorposicion.JugadorID to iJugadorRelacion
 
-        If (iJugadorRelacion <> iJugadorActual) Begin
-    Send ShowInfoBox "La asignacion no pertenece a este jugador."
-    Procedure_Return
-        End
+                If (iJugadorRelacion <> iJugadorActual) Begin
+                    Send ShowInfoBox "La asignacion no pertenece a este jugador."
+                    Procedure_Return
+                End
 
-        // Borrar exclusivamente la relacion
-        Send Request_Delete of ojugadorposicion_DD
+                Send Request_Delete of ojugadorposicion_DD
 
-        // Actualizar la lista
-        Send RefreshListFromDD of oListaPosicionesJugador
+                Send RefreshListFromDD of oListaPosicionesJugador
 
-    End_Procedure
+            End_Procedure
 
-    End_Object
+        End_Object
 
     End_Object
 
@@ -167,3 +252,4 @@ Object oSelectJugadorPosicion is a cWebView
     End_Procedure
 
 End_Object
+
