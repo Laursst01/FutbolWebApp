@@ -16,7 +16,7 @@ Object oWebApp is a cWebApp
     // to drill down style views.
     Set peApplicationStyle to wvsDrillDown   
     Set peApplicationStateMode to asmHistoryAndUrls 
-    Set psEncryptPassword to "REDACTED"
+    #Include WebEncryptionKey.inc
 
     Object oViewStack is a cWebViewStack
     End_Object

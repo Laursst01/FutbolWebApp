@@ -27,3 +27,5 @@ IdeSrc/*.loc
 # Archivos locales de DataFlex Studio
 /IdeSrc/
 /AppSrc/LoginEncryptionKey.inc
+# Clave privada de la aplicación web
+/AppSrc/WebEncryptionKey.inc
