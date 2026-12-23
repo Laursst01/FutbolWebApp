@@ -1,0 +1,186 @@
+﻿
+// SubirFiles.wo
+// Sprint 5 - Subida de PDF mediante boton y Drag and Drop
+
+Use cWebView.pkg
+Use cWebGroup.pkg
+Use cWebHtmlBox.pkg
+Use cWebFileUploadButton.pkg
+Use cWebDragDropFileHelper.pkg
+
+Object oSubirFiles is a cWebView
+    Set psCaption to "Subir archivos PDF"
+    Set peWebViewStyle to wvsDrilldown
+    Set piColumnCount to 12
+    Set piMaxWidth to 1024
+
+    // Preparar ruta de destino para archivos admitidos
+    Function PrepararRutaPDF String sFileName BigInt iBytes String sSubcarpeta Returns String
+        String sCarpeta sDestino
+        Boolean bExiste
+
+        If (Trim(sFileName) = "") Function_Return ""
+        If (Pos("/", sFileName) > 0) Function_Return ""
+        If (Pos("\", sFileName) > 0) Function_Return ""
+        If (Pos(":", sFileName) > 0) Function_Return ""
+
+        // Comprobar extension
+        If (Lowercase(Right(sFileName, 4)) <> ".pdf") Function_Return ""
+
+        // Limitar a 1.000.000 bytes
+        If (iBytes <= 0 or iBytes > 1000000) Function_Return ""
+
+        // Limitar carpetas permitidas
+        If (sSubcarpeta <> "blanco" and sSubcarpeta <> "negro") Function_Return ""
+
+        Get UploadFolder of oWebApp True to sCarpeta
+        If (sCarpeta = "") Function_Return ""
+
+        Move (sCarpeta + "\" + sSubcarpeta + "\" + sFileName) to sDestino
+
+        File_Exist sDestino bExiste
+        If (bExiste) Function_Return ""
+
+        Function_Return sDestino
+    End_Function
+
+
+    // Comprobar que el archivo comienza con la firma PDF
+    Function EsCabeceraPDFValida String sLocalPath Returns Boolean
+        String sCabecera
+        Boolean bExiste
+
+        If (sLocalPath = "") Function_Return False
+
+        File_Exist sLocalPath bExiste
+        If (not(bExiste)) Function_Return False
+
+        Move "" to sCabecera
+
+        Direct_Input channel 8 ("Binary:" + sLocalPath)
+        Read_Block channel 8 sCabecera 5
+        Close_Input channel 8
+
+        Function_Return (sCabecera = "%PDF-")
+    End_Function
+
+
+    // Revisar el archivo recibido y eliminarlo si no es valido
+    Procedure RevisarPDF String sLocalPath
+        Boolean bValido bExiste
+
+        If (sLocalPath = "") Procedure_Return
+
+        Get EsCabeceraPDFValida sLocalPath to bValido
+
+        If (not(bValido)) Begin
+            // Solo actuar sobre un archivo existente
+            File_Exist sLocalPath bExiste
+
+            If (bExiste) Begin
+                EraseFile sLocalPath
+            End
+
+            Send ShowInfoBox "El archivo no tiene una cabecera PDF valida y ha sido rechazado."
+        End
+    End_Procedure
+
+
+    // ========================================
+    // BOTON DE SUBIDA A BLANCO
+    // ========================================
+
+    Object oBotonSubirPDF is a cWebFileUploadButton
+        Set psCaption to "Seleccionar PDF"
+        Set piColumnSpan to 12
+        Set pbMultiFile to False
+        Set pbServerOnUploadFinished to True
+
+        Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
+            String sDestino
+
+            Get PrepararRutaPDF of oSubirFiles sFileName iBytes "blanco" to sDestino
+
+            Function_Return sDestino
+        End_Function
+
+        Procedure OnFileFinished String sFileName String sLocalPath
+            Forward Send OnFileFinished sFileName sLocalPath
+
+            Send RevisarPDF of oSubirFiles sLocalPath
+        End_Procedure
+
+    End_Object
+
+
+    // ========================================
+    // ZONA BLANCO
+    // ========================================
+
+    Object oGrupoBlanco is a cWebGroup
+        Set psCaption to "Carpeta Blanco"
+        Set piColumnSpan to 6
+        Set piColumnIndex to 0
+
+        Object oTextoBlanco is a cWebHtmlBox
+            Set piColumnSpan to 12
+            Set psHtml to '<div style="padding:45px 10px;text-align:center;">Arrastra aqui un archivo PDF para guardarlo en BLANCO</div>'
+        End_Object
+    End_Object
+
+
+    // ========================================
+    // ZONA NEGRO
+    // ========================================
+
+    Object oGrupoNegro is a cWebGroup
+        Set psCaption to "Carpeta Negro"
+        Set piColumnSpan to 6
+        Set piColumnIndex to 6
+
+        Object oTextoNegro is a cWebHtmlBox
+            Set piColumnSpan to 12
+            Set psHtml to '<div style="padding:45px 10px;text-align:center;">Arrastra aqui un archivo PDF para guardarlo en NEGRO</div>'
+        End_Object
+    End_Object
+
+
+    // ========================================
+    // DRAG AND DROP
+    // ========================================
+
+    Object oGestorArchivos is a cWebDragDropFileHelper
+        Set pbMultiFile to False
+        Set pbServerOnUploadFinished to True
+
+        Send RegisterDropTarget oGrupoBlanco C_WebDropOnControl
+        Send RegisterDropTarget oGrupoNegro C_WebDropOnControl
+
+        Function OnFileDrop String sFileName BigInt iBytes String sMime Handle hoDropTarget WebDropPosition eDropPosition Returns String
+            String sDestino sSubcarpeta
+
+            Move "" to sSubcarpeta
+
+            If (hoDropTarget = oGrupoBlanco) Begin
+                Move "blanco" to sSubcarpeta
+            End
+            Else If (hoDropTarget = oGrupoNegro) Begin
+                Move "negro" to sSubcarpeta
+            End
+
+            If (sSubcarpeta = "") Function_Return ""
+
+            Get PrepararRutaPDF of oSubirFiles sFileName iBytes sSubcarpeta to sDestino
+
+            Function_Return sDestino
+        End_Function
+
+        Procedure OnFileFinished String sFileName String sLocalPath
+            Forward Send OnFileFinished sFileName sLocalPath
+
+            Send RevisarPDF of oSubirFiles sLocalPath
+        End_Procedure
+
+    End_Object
+
+End_Object

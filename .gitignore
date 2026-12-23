@@ -29,3 +29,6 @@ IdeSrc/*.loc
 /AppSrc/LoginEncryptionKey.inc
 # Clave privada de la aplicación web
 /AppSrc/WebEncryptionKey.inc
+
+# Archivos subidos por los usuarios
+/Data/Uploads/
