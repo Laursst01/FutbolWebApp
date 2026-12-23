@@ -107,6 +107,18 @@ Object oWebApp is a cWebApp
                                 Send NavigatePath
                         End_Procedure
                     End_Object
+
+                    Object oSubirArchivosItem is a cWebMenuItem
+                        Set psCaption to "Subir archivos PDF"
+
+                        WebRegisterPath ntNavigateBegin oSubirFiles
+
+                        Procedure OnClick
+                            Forward Send OnClick
+                            Send NavigatePath
+                        End_Procedure
+                    End_Object
+
                 End_Object
 
                 Object oSignOut_itm is a cWebMenuItem
@@ -199,6 +211,8 @@ Object oWebApp is a cWebApp
     Use SelectJugador.wo
     Use SelectJugadorPosicion.wo
     Use ZoomJugador.wo
+    Use SubirFiles.wo
+
     Set phoDefaultView to oDashboard
 
 End_Object

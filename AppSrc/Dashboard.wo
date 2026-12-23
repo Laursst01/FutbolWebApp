@@ -9,6 +9,7 @@ Use SelectEquipo.wo
 Use SelectJugador.wo
 Use SelectLiga.wo
 Use SelectPosicion.wo
+Use SubirFiles.wo
 
 Object oDashboard is a cWebView
 
@@ -21,7 +22,6 @@ Object oDashboard is a cWebView
     Object oWebMainPanel is a cWebPanel
         Set piColumnCount to 12
 
-        // Dos columnas en escritorio, tablet y movil
         WebSetResponsive piColumnCount rmMobile to 12
         WebSetResponsive piColumnCount rmTabletPortrait to 12
         WebSetResponsive piColumnCount rmTabletLandscape to 12
@@ -118,6 +118,23 @@ Object oDashboard is a cWebView
             Set psHtml to '<div class="WebCon_Sizer FootballCardInner" data-ServerOnClick="openview"><span class="FootballCardIcon IconPositions"></span><div class="FootballCardTitle">Posiciones</div><div class="FootballCardSub">Consultar</div></div>'
 
             WebRegisterPath ntNavigateForwardCustom oSelectPosicion
+
+            Procedure OnClick String sId String sParam
+                Send NavigatePath
+            End_Procedure
+        End_Object
+
+        // FILA 4 - SUBIR ARCHIVOS PDF
+        // Tarjeta de ancho completo y altura personalizable
+        Object oTileSubirArchivos is a cWebHtmlBox
+            Set pbServerOnClick to True
+            Set piColumnSpan to 12
+            Set piColumnIndex to 0
+            Set psCSSClass to "FootballCard FootballUploadCard"
+
+            Set psHtml to '<div class="WebCon_Sizer FootballCardInner" data-ServerOnClick="openview"><div class="FootballCardTitle">Subir archivos PDF</div><div class="FootballCardSub">Seleccionar o arrastrar documentos</div></div>'
+
+            WebRegisterPath ntNavigateForwardCustom oSubirFiles
 
             Procedure OnClick String sId String sParam
                 Send NavigatePath
